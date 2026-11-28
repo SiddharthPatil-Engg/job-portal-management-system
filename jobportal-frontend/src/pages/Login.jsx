@@ -51,36 +51,41 @@ function Login() {
     };
 
     return (
-        <div>
-            <h1>Login Page</h1>
+            <div className="auth-wrapper">
+                <div className="auth-card">
+                    <h1>Welcome Back</h1>
+                    <p className="auth-subtitle">Login to access your JobPortal account</p>
 
-            <form onSubmit={handleLogin}>
-                <input
-                    type="email"
-                    placeholder="Enter Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
+                    <form onSubmit={handleLogin}>
+                        <div className="form-group">
+                            <label>Email Address</label>
+                            <input
+                                type="email"
+                                placeholder="you@example.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
 
-                <br /><br />
+                        <div className="form-group">
+                            <label>Password</label>
+                            <input
+                                type="password"
+                                placeholder="Enter your password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
 
-                <input
-                    type="password"
-                    placeholder="Enter Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                />
-
-                <br /><br />
-
-                <button type="submit">
-                    Login
-                </button>
-            </form>
-        </div>
-    );
+                        <button type="submit" className="btn-full">
+                            Login
+                        </button>
+                    </form>
+                </div>
+            </div>
+        );
 }
 
 export default Login;
