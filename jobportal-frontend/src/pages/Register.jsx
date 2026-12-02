@@ -57,94 +57,60 @@ function Register() {
     };
 
     return (
+            <div className="auth-wrapper">
+                <div className="auth-card">
+                    <h1>Create Account</h1>
+                    <p className="auth-subtitle">Join JobPortal as a Candidate or Recruiter</p>
 
-        <div>
+                    <form onSubmit={handleRegister}>
+                        <div className="form-group">
+                            <label>Full Name</label>
+                            <input
+                                type="text"
+                                placeholder="Siddharth Patil"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                required
+                            />
+                        </div>
 
-            <h1>Register</h1>
+                        <div className="form-group">
+                            <label>Email Address</label>
+                            <input
+                                type="email"
+                                placeholder="you@example.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
 
-            <form onSubmit={handleRegister}>
+                        <div className="form-group">
+                            <label>Password</label>
+                            <input
+                                type="password"
+                                placeholder="Create a strong password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
 
-                <div>
+                        <div className="form-group">
+                            <label>Account Role</label>
+                            <select value={role} onChange={(e) => setRole(e.target.value)}>
+                                <option value="USER">Job Seeker (Candidate)</option>
+                                <option value="RECRUITER">Recruiter</option>
+                            </select>
+                        </div>
 
-                    <label>Name</label>
-
-                    <input
-                        type="text"
-                        value={name}
-                        onChange={(e) =>
-                            setName(e.target.value)
-                        }
-                    />
-
+                        <button type="submit" className="btn-full">
+                            Register
+                        </button>
+                    </form>
                 </div>
-
-                <br />
-
-                <div>
-
-                    <label>Email</label>
-
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) =>
-                            setEmail(e.target.value)
-                        }
-                    />
-
-                </div>
-
-                <br />
-
-                <div>
-
-                    <label>Password</label>
-
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) =>
-                            setPassword(e.target.value)
-                        }
-                    />
-
-                </div>
-
-                <br />
-
-                <div>
-
-                    <label>Role</label>
-
-                    <select
-                        value={role}
-                        onChange={(e) =>
-                            setRole(e.target.value)
-                        }
-                    >
-
-                        <option value="USER">
-                            User
-                        </option>
-
-                        <option value="RECRUITER">
-                            Recruiter
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <br />
-
-                <button type="submit">
-                    Register
-                </button>
-
-            </form>
-
-        </div>
-    );
+            </div>
+        );
 }
 
 export default Register;

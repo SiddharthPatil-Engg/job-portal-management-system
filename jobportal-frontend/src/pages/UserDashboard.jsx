@@ -11,7 +11,6 @@ function UserDashboard() {
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
 
-    // 1. Fetch all jobs
     const fetchJobs = async () => {
         try {
             setLoading(true);
@@ -25,7 +24,6 @@ function UserDashboard() {
         }
     };
 
-    // 2. Fetch my applications
     const fetchApplications = async () => {
         try {
             const response = await api.get("/applications");
@@ -35,13 +33,11 @@ function UserDashboard() {
         }
     };
 
-    // 3. Fetch my uploaded resume
     const fetchResume = async () => {
         try {
             const response = await api.get("/resume");
             setResume(response.data);
         } catch (error) {
-            // No resume uploaded yet — that's completely fine
             setResume(null);
         }
     };
@@ -52,7 +48,6 @@ function UserDashboard() {
         fetchResume();
     }, []);
 
-    // Search jobs
     const handleSearch = async (e) => {
         e.preventDefault();
         if (!keyword.trim()) {
@@ -67,31 +62,28 @@ function UserDashboard() {
         }
     };
 
-    // Apply for a job
     const handleApply = async (jobId) => {
         try {
             await api.post(`/applications/apply/${jobId}`);
             alert("Applied successfully!");
-            fetchApplications(); // Refresh the applications list
+            fetchApplications();
         } catch (error) {
             console.error("Apply error:", error);
             alert(error.response?.data?.message || error.response?.data || "Could not apply for this job.");
         }
     };
 
-    // Withdraw / delete an application
     const handleDeleteApplication = async (appId) => {
         try {
             await api.delete(`/applications/${appId}`);
             alert("Application withdrawn!");
-            fetchApplications(); // Refresh the list
+            fetchApplications();
         } catch (error) {
             console.error("Delete application error:", error);
             alert("Could not withdraw application.");
         }
     };
 
-    // Upload resume (PDF)
     const handleResumeUpload = async (e) => {
         e.preventDefault();
         if (!file) {
@@ -114,132 +106,178 @@ function UserDashboard() {
         }
     };
 
-
-
-    // Logout
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("role");
-        navigate("/login");
+    const getStatusBadge = (status) => {
+        const current = (status || "APPLIED").toUpperCase();
+        if (current === "SHORTLISTED") return "badge badge-shortlisted";
+        if (current === "REJECTED") return "badge badge-rejected";
+        return "badge badge-applied";
     };
 
     return (
-        <div style={{ padding: "20px" }}>
+        <div className="container">
             {/* Header */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h1>User Dashboard</h1>
-                <button onClick={handleLogout}>Logout</button>
+            <div style={{ marginBottom: "24px" }}>
+                <h1>Candidate Dashboard</h1>
+                <p style={{ color: "#64748b" }}>
+                    Manage your resume, explore open roles, and track your applications.
+                </p>
             </div>
 
-            <hr />
-
-            {/* SECTION 1: RESUME UPLOAD */}
-            <div style={{ marginBottom: "25px" }}>
-                <h2>My Resume</h2>
+            {/* SECTION 1: RESUME CARD */}
+            <div className="card" style={{ marginBottom: "28px" }}>
+                <h2 style={{ marginTop: 0 }}>My Resume</h2>
                 {resume && resume.fileName ? (
-                    <p><strong>Uploaded Resume:</strong> {resume.fileName}</p>
+                    <p style={{ marginBottom: "14px", color: "#15803d", fontWeight: "500" }}>
+                        Uploaded: <strong>{resume.fileName}</strong>
+                    </p>
                 ) : (
-                    <p>No resume uploaded yet.</p>
+                    <p style={{ marginBottom: "14px", color: "#64748b" }}>
+                        No resume uploaded yet. Upload a PDF to stand out to recruiters.
+                    </p>
                 )}
 
-                <form onSubmit={handleResumeUpload}>
+                <form
+                    onSubmit={handleResumeUpload}
+                    style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}
+                >
                     <input
                         type="file"
                         accept=".pdf"
                         onChange={(e) => setFile(e.target.files[0])}
+                        style={{ maxWidth: "300px" }}
                     />
-                    <button type="submit" style={{ marginLeft: "8px" }}>
-                        Upload Resume
-                    </button>
+                    <button type="submit">Upload Resume</button>
                 </form>
             </div>
 
-            <hr />
-
             {/* SECTION 2: AVAILABLE JOBS */}
-            <div style={{ marginBottom: "25px" }}>
-                <h2>Available Jobs</h2>
+            <div style={{ marginBottom: "36px" }}>
+                <div
+                    style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: "12px",
+                        marginBottom: "16px",
+                    }}
+                >
+                    <h2 style={{ margin: 0 }}>Available Jobs ({jobs.length})</h2>
 
-                <form onSubmit={handleSearch} style={{ marginBottom: "15px" }}>
-                    <input
-                        type="text"
-                        placeholder="Search jobs..."
-                        value={keyword}
-                        onChange={(e) => setKeyword(e.target.value)}
-                    />
-                    <button type="submit" style={{ marginLeft: "8px" }}>Search</button>
-                    <button
-                        type="button"
-                        onClick={() => { setKeyword(""); fetchJobs(); }}
-                        style={{ marginLeft: "8px" }}
-                    >
-                        Reset
-                    </button>
-                </form>
+                    <form onSubmit={handleSearch} style={{ display: "flex", gap: "8px" }}>
+                        <input
+                            type="text"
+                            placeholder="Search by title or keyword..."
+                            value={keyword}
+                            onChange={(e) => setKeyword(e.target.value)}
+                            style={{ width: "240px" }}
+                        />
+                        <button type="submit">Search</button>
+                        <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={() => {
+                                setKeyword("");
+                                fetchJobs();
+                            }}
+                        >
+                            Reset
+                        </button>
+                    </form>
+                </div>
 
                 {loading ? (
                     <p>Loading jobs...</p>
                 ) : jobs.length === 0 ? (
-                    <p>No jobs found.</p>
+                    <div className="card">
+                        <p>No jobs found matching your search.</p>
+                    </div>
                 ) : (
-                    jobs.map((job) => (
-                        <div
-                            key={job.id}
-                            style={{
-                                border: "1px solid #ccc",
-                                borderRadius: "8px",
-                                padding: "15px",
-                                marginBottom: "12px",
-                            }}
-                        >
-                            <h3>{job.title}</h3>
-                            <p><strong>Company:</strong> {job.companyName || job.company}</p>
-                            <p><strong>Location:</strong> {job.location}</p>
-                            <p><strong>Salary:</strong> {job.salary}</p>
-                            <p>{job.description}</p>
-                            {applications.some(
-                                (app) => app.jobTitle === job.title && app.companyName === (job.companyName || job.company)
-                            ) ? (
-                                <button disabled style={{ backgroundColor: "#ccc", cursor: "not-allowed" }}>
-                                    Applied ✓
-                                </button>
-                            ) : (
-                                <button onClick={() => handleApply(job.id)}>
-                                    Apply Now
-                                </button>
-                            )}
-                        </div>
-                    ))
+                    <div className="jobs-grid">
+                        {jobs.map((job) => {
+                            const hasApplied = applications.some(
+                                (app) =>
+                                    app.jobTitle === job.title &&
+                                    app.companyName === (job.companyName || job.company)
+                            );
+
+                            return (
+                                <div
+                                    key={job.id}
+                                    className="card"
+                                    style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}
+                                >
+                                    <div>
+                                        <h3 style={{ color: "#1e293b" }}>{job.title}</h3>
+                                        <p style={{ fontWeight: "600", color: "#2563eb", marginBottom: "8px" }}>
+                                            {job.companyName || job.company}
+                                        </p>
+                                        <p style={{ fontSize: "14px", color: "#475569" }}>
+                                            <strong>Location:</strong> {job.location}
+                                        </p>
+                                        <p style={{ fontSize: "14px", color: "#475569", marginBottom: "10px" }}>
+                                            <strong>Salary:</strong> {job.salary}
+                                        </p>
+                                        <p style={{ fontSize: "14px", color: "#64748b", marginBottom: "16px" }}>
+                                            {job.description}
+                                        </p>
+                                    </div>
+
+                                    {hasApplied ? (
+                                        <button disabled className="btn-full">
+                                            Applied ✓
+                                        </button>
+                                    ) : (
+                                        <button
+                                            onClick={() => handleApply(job.id)}
+                                            className="btn-full"
+                                        >
+                                            Apply Now
+                                        </button>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
                 )}
             </div>
 
-            <hr />
-
             {/* SECTION 3: MY APPLICATIONS */}
             <div>
-                <h2>My Applications</h2>
+                <h2>My Applications ({applications.length})</h2>
                 {applications.length === 0 ? (
-                    <p>You haven't applied to any jobs yet.</p>
+                    <div className="card">
+                        <p>You haven't applied to any jobs yet.</p>
+                    </div>
                 ) : (
-                    applications.map((app) => (
-                        <div
-                            key={app.id}
-                            style={{
-                                border: "1px solid #aaa",
-                                borderRadius: "8px",
-                                padding: "12px",
-                                marginBottom: "10px",
-                            }}
-                        >
-                            <p><strong>Application ID:</strong> {app.id}</p>
-                            <p><strong>Job Title:</strong> {app.jobTitle}</p>
-                            <p><strong>Company:</strong> {app.companyName}</p>
-                            <p><strong>Status:</strong> {app.status || "APPLIED"}</p>
-                            <button onClick={() => handleDeleteApplication(app.id)}>
-                                Withdraw Application
-                            </button>
-                        </div>
-                    ))
+                    <div className="jobs-grid">
+                        {applications.map((app) => (
+                            <div key={app.id} className="card">
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        marginBottom: "10px",
+                                    }}
+                                >
+                                    <h3 style={{ margin: 0 }}>{app.jobTitle}</h3>
+                                    <span className={getStatusBadge(app.status)}>
+                                        {app.status || "APPLIED"}
+                                    </span>
+                                </div>
+                                <p style={{ fontWeight: "500", color: "#475569", marginBottom: "14px" }}>
+                                    {app.companyName}
+                                </p>
+                                <button
+                                    onClick={() => handleDeleteApplication(app.id)}
+                                    className="btn-danger"
+                                >
+                                    Withdraw Application
+                                </button>
+                            </div>
+                        ))}
+                    </div>
                 )}
             </div>
         </div>
