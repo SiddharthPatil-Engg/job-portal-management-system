@@ -87,6 +87,8 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/resume/**").hasAuthority("USER")
                         .requestMatchers("/recruiter/**").hasAuthority("RECRUITER")
+                        .requestMatchers("/ai/search").permitAll()
+                        .requestMatchers("/ai/**").authenticated()
 
                         .anyRequest().authenticated()
                 )

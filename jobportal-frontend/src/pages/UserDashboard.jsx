@@ -9,6 +9,8 @@ function UserDashboard() {
     const [file, setFile] = useState(null);
     const [keyword, setKeyword] = useState("");
     const [loading, setLoading] = useState(true);
+    const [aiPrep, setAiPrep] = useState(null);
+    const [aiLoading, setAiLoading] = useState(false);
     const navigate = useNavigate();
 
     const fetchJobs = async () => {
@@ -55,10 +57,28 @@ function UserDashboard() {
             return;
         }
         try {
-            const response = await api.get(`/jobs/search/${keyword}`);
+            setLoading(true);
+            const response = await api.post("/ai/search", { query: keyword });
             setJobs(response.data);
         } catch (error) {
-            console.error("Search error:", error);
+            console.error("AI Search error:", error);
+            alert("AI Search failed.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleInterviewPrep = async (jobId) => {
+        try {
+            setAiLoading(true);
+            setAiPrep(null);
+            const response = await api.get(`/ai/interview-prep/${jobId}`);
+            setAiPrep(response.data);
+        } catch (error) {
+            console.error("AI Prep error:", error);
+            alert("Could not generate interview prep.");
+        } finally {
+            setAiLoading(false);
         }
     };
 
@@ -167,10 +187,10 @@ function UserDashboard() {
                     <form onSubmit={handleSearch} style={{ display: "flex", gap: "8px" }}>
                         <input
                             type="text"
-                            placeholder="Search by title or keyword..."
+                            placeholder='Try: "Java jobs in Pune above 500000"'
                             value={keyword}
                             onChange={(e) => setKeyword(e.target.value)}
-                            style={{ width: "240px" }}
+                            style={{ width: "260px" }}
                         />
                         <button type="submit">Search</button>
                         <button
@@ -223,24 +243,65 @@ function UserDashboard() {
                                         </p>
                                     </div>
 
-                                    {hasApplied ? (
-                                        <button disabled className="btn-full">
-                                            Applied ✓
-                                        </button>
-                                    ) : (
+                                    <div>
+                                        {hasApplied ? (
+                                            <button disabled className="btn-full">
+                                                Applied ✓
+                                            </button>
+                                        ) : (
+                                            <button
+                                                onClick={() => handleApply(job.id)}
+                                                className="btn-full"
+                                            >
+                                                Apply Now
+                                            </button>
+                                        )}
+
                                         <button
-                                            onClick={() => handleApply(job.id)}
-                                            className="btn-full"
+                                            onClick={() => handleInterviewPrep(job.id)}
+                                            className="btn-secondary btn-full"
+                                            style={{ marginTop: "8px" }}
                                         >
-                                            Apply Now
+                                            ✨ AI Interview Prep
                                         </button>
-                                    )}
+                                    </div>
                                 </div>
                             );
                         })}
                     </div>
                 )}
             </div>
+
+            {/* AI INTERVIEW PREP OUTPUT */}
+            {(aiLoading || aiPrep) && (
+                <div className="card" style={{ marginBottom: "32px", borderLeft: "4px solid #2563eb" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <h2 style={{ margin: 0 }}>
+                            ✨ AI Interview Prep {aiPrep ? `— ${aiPrep.jobTitle}` : ""}
+                        </h2>
+                        {aiPrep && (
+                            <button className="btn-secondary" onClick={() => setAiPrep(null)}>
+                                Close
+                            </button>
+                        )}
+                    </div>
+                    {aiLoading ? (
+                        <p style={{ marginTop: "12px", color: "#64748b" }}>Generating tailored questions...</p>
+                    ) : (
+                        <pre
+                            style={{
+                                whiteSpace: "pre-wrap",
+                                fontFamily: "inherit",
+                                marginTop: "14px",
+                                fontSize: "14px",
+                                color: "#1e293b",
+                            }}
+                        >
+                            {aiPrep.prep}
+                        </pre>
+                    )}
+                </div>
+            )}
 
             {/* SECTION 3: MY APPLICATIONS */}
             <div>
