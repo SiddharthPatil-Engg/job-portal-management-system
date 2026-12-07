@@ -11,6 +11,8 @@ function AdminDashboard() {
     const [jobs, setJobs] = useState([]);
     const [applications, setApplications] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [spamReport, setSpamReport] = useState(null);
+    const [spamLoading, setSpamLoading] = useState(false);
 
     const fetchAdminData = async () => {
         try {
@@ -61,6 +63,19 @@ function AdminDashboard() {
             alert("Failed to delete job.");
         }
     };
+const handleSpamScan = async () => {
+    try {
+        setSpamLoading(true);
+        setSpamReport(null);
+        const response = await api.get("/ai/spam-check");
+        setSpamReport(response.data.report);
+    } catch (error) {
+        console.error("AI Spam Scan error:", error);
+        alert("Could not run AI spam scan.");
+    } finally {
+        setSpamLoading(false);
+    }
+};
 
     const getStatusBadge = (status) => {
         const current = (status || "APPLIED").toUpperCase();
@@ -109,6 +124,40 @@ function AdminDashboard() {
                         {stats.totalApplications}
                     </p>
                 </div>
+            </div>
+
+            {/* AI SPAM / FAKE JOB DETECTOR */}
+            <div className="card" style={{ marginBottom: "32px", borderLeft: "4px solid #ef4444" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+                    <div>
+                        <h2 style={{ margin: 0 }}>🛡️ AI Spam & Fake Job Detector</h2>
+                        <p style={{ color: "#64748b", fontSize: "14px", margin: "4px 0 0" }}>
+                            Scan all posted jobs for scam patterns, gibberish, or unrealistic salaries.
+                        </p>
+                    </div>
+                    <button
+                        onClick={handleSpamScan}
+                        disabled={spamLoading}
+                        className="btn-danger"
+                    >
+                        {spamLoading ? "Scanning Jobs..." : "Run AI Spam Scan"}
+                    </button>
+                </div>
+
+                {spamReport && (
+                    <div style={{ marginTop: "16px", paddingTop: "14px", borderTop: "1px solid #e2e8f0" }}>
+                        <pre
+                            style={{
+                                whiteSpace: "pre-wrap",
+                                fontFamily: "inherit",
+                                fontSize: "14px",
+                                color: "#1e293b",
+                            }}
+                        >
+                            {spamReport}
+                        </pre>
+                    </div>
+                )}
             </div>
 
             {/* SECTION 1: MANAGE USERS */}

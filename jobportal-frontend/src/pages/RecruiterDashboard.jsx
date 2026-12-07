@@ -7,6 +7,8 @@ function RecruiterDashboard() {
     const [jobs, setJobs] = useState([]);
     const [applications, setApplications] = useState([]);
     const [resumes, setResumes] = useState([]);
+    const [rankResult, setRankResult] = useState(null);
+    const [rankLoading, setRankLoading] = useState(false);
 
     // Form state for posting a new job
     const [title, setTitle] = useState("");
@@ -98,6 +100,20 @@ function RecruiterDashboard() {
             alert("Could not open resume.");
         }
     };
+
+const handleRankCandidates = async (jobId) => {
+    try {
+        setRankLoading(true);
+        setRankResult(null);
+        const response = await api.get(`/ai/rank-candidates/${jobId}`);
+        setRankResult(response.data);
+    } catch (error) {
+        console.error("AI Rank error:", error);
+        alert("Could not rank candidates.");
+    } finally {
+        setRankLoading(false);
+    }
+};
 
     const getStatusBadge = (status) => {
         const current = (status || "APPLIED").toUpperCase();
@@ -228,17 +244,57 @@ function RecruiterDashboard() {
                                         {job.description}
                                     </p>
                                 </div>
-                                <button
-                                    onClick={() => handleDeleteJob(job.id)}
-                                    className="btn-danger btn-full"
-                                >
-                                    Delete Job
-                                </button>
+                                <div>
+                                    <button
+                                        onClick={() => handleRankCandidates(job.id)}
+                                        className="btn-success btn-full"
+                                        style={{ marginBottom: "8px" }}
+                                    >
+                                        🏆 AI Rank Applicants
+                                    </button>
+                                    <button
+                                        onClick={() => handleDeleteJob(job.id)}
+                                        className="btn-danger btn-full"
+                                    >
+                                        Delete Job
+                                    </button>
+                                </div>
                             </div>
                         ))}
                     </div>
                 )}
             </div>
+            {(rankLoading || rankResult) && (
+                <div className="card" style={{ marginBottom: "32px", borderLeft: "4px solid #10b981" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <h2 style={{ margin: 0 }}>
+                            🏆 AI Candidate Ranking {rankResult ? `— ${rankResult.jobTitle}` : ""}
+                        </h2>
+                        {rankResult && (
+                            <button className="btn-secondary" onClick={() => setRankResult(null)}>
+                                Close
+                            </button>
+                        )}
+                    </div>
+                    {rankLoading ? (
+                        <p style={{ marginTop: "12px", color: "#64748b" }}>
+                            Reading applicant resumes and ranking candidates...
+                        </p>
+                    ) : (
+                        <pre
+                            style={{
+                                whiteSpace: "pre-wrap",
+                                fontFamily: "inherit",
+                                marginTop: "14px",
+                                fontSize: "14px",
+                                color: "#1e293b",
+                            }}
+                        >
+                            {rankResult.ranking}
+                        </pre>
+                    )}
+                </div>
+            )}
 
             {/* SECTION 3: ALL APPLICATIONS */}
             <div style={{ marginBottom: "36px" }}>

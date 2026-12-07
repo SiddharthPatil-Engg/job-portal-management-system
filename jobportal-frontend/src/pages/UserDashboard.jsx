@@ -11,6 +11,10 @@ function UserDashboard() {
     const [loading, setLoading] = useState(true);
     const [aiPrep, setAiPrep] = useState(null);
     const [aiLoading, setAiLoading] = useState(false);
+    const [matchResult, setMatchResult] = useState(null);
+    const [matchLoading, setMatchLoading] = useState(false);
+    const [recommendedJobs, setRecommendedJobs] = useState([]);
+    const [recLoading, setRecLoading] = useState(false);
     const navigate = useNavigate();
 
     const fetchJobs = async () => {
@@ -81,6 +85,36 @@ function UserDashboard() {
             setAiLoading(false);
         }
     };
+
+const handleResumeMatch = async (jobId) => {
+    try {
+        setMatchLoading(true);
+        setMatchResult(null);
+        const response = await api.get(`/ai/resume-match/${jobId}`);
+        setMatchResult(response.data);
+    } catch (error) {
+        console.error("AI Match error:", error);
+        alert("Could not analyze resume match. Make sure you have uploaded a PDF resume.");
+    } finally {
+        setMatchLoading(false);
+    }
+};
+
+const handleGetRecommendations = async () => {
+    try {
+        setRecLoading(true);
+        const response = await api.get("/ai/recommendations");
+        setRecommendedJobs(response.data);
+        if (response.data.length === 0) {
+            alert("No strong job matches found for your resume right now.");
+        }
+    } catch (error) {
+        console.error("AI Recommendations error:", error);
+        alert("Could not fetch recommendations. Make sure you have uploaded a PDF resume.");
+    } finally {
+        setRecLoading(false);
+    }
+};
 
     const handleApply = async (jobId) => {
         try {
@@ -168,6 +202,47 @@ function UserDashboard() {
                     />
                     <button type="submit">Upload Resume</button>
                 </form>
+                <div style={{ marginTop: "16px", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
+                    <button
+                        type="button"
+                        onClick={handleGetRecommendations}
+                        disabled={recLoading}
+                        className="btn-success"
+                    >
+                        {recLoading ? "Analyzing Resume..." : "✨ Get AI Job Recommendations"}
+                    </button>
+
+                    {recommendedJobs.length > 0 && (
+                        <div style={{ marginTop: "18px" }}>
+                            <h3 style={{ marginBottom: "10px", color: "#0f172a" }}>
+                                ✨ Recommended For You ({recommendedJobs.length})
+                            </h3>
+                            <div className="jobs-grid" style={{ marginTop: "8px" }}>
+                                {recommendedJobs.map((job) => (
+                                    <div
+                                        key={job.id}
+                                        className="card"
+                                        style={{ borderLeft: "4px solid #10b981", backgroundColor: "#f8fafc" }}
+                                    >
+                                        <h4 style={{ margin: "0 0 4px" }}>{job.title}</h4>
+                                        <p style={{ fontWeight: "600", color: "#2563eb", fontSize: "14px", marginBottom: "6px" }}>
+                                            {job.companyName || job.company}
+                                        </p>
+                                        <p style={{ fontSize: "13px", color: "#475569", marginBottom: "10px" }}>
+                                            {job.location} • {job.salary}
+                                        </p>
+                                        <button
+                                            onClick={() => handleApply(job.id)}
+                                            className="btn-full"
+                                        >
+                                            Apply Now
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* SECTION 2: AVAILABLE JOBS */}
@@ -264,6 +339,13 @@ function UserDashboard() {
                                         >
                                             ✨ AI Interview Prep
                                         </button>
+                                        <button
+                                            onClick={() => handleResumeMatch(job.id)}
+                                            className="btn-secondary btn-full"
+                                            style={{ marginTop: "8px" }}
+                                        >
+                                            🎯 AI Resume Match
+                                        </button>
                                     </div>
                                 </div>
                             );
@@ -302,6 +384,38 @@ function UserDashboard() {
                     )}
                 </div>
             )}
+        {/* AI RESUME MATCH OUTPUT */}
+        {(matchLoading || matchResult) && (
+            <div className="card" style={{ marginBottom: "32px", borderLeft: "4px solid #10b981" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <h2 style={{ margin: 0 }}>
+                        🎯 AI Resume Match {matchResult ? `— ${matchResult.jobTitle}` : ""}
+                    </h2>
+                    {matchResult && (
+                        <button className="btn-secondary" onClick={() => setMatchResult(null)}>
+                            Close
+                        </button>
+                    )}
+                </div>
+                {matchLoading ? (
+                    <p style={{ marginTop: "12px", color: "#64748b" }}>
+                        Reading your PDF resume and calculating ATS match score...
+                    </p>
+                ) : (
+                    <pre
+                        style={{
+                            whiteSpace: "pre-wrap",
+                            fontFamily: "inherit",
+                            marginTop: "14px",
+                            fontSize: "14px",
+                            color: "#1e293b",
+                        }}
+                    >
+                        {matchResult.analysis}
+                    </pre>
+                )}
+            </div>
+        )}
 
             {/* SECTION 3: MY APPLICATIONS */}
             <div>

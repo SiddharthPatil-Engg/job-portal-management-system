@@ -16,7 +16,7 @@ public class AiService {
     private final RestTemplate restTemplate = new RestTemplate();
 
     public String askGemini(String prompt) {
-        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
 
         Map<String, Object> textPart = new HashMap<>();
         textPart.put("text", prompt);
