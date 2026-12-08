@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.UUID;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,29 +38,22 @@ public class ResumeService {
             directory.mkdir();
         }
 
-        String fileName =
-                file.getOriginalFilename()
-                        .replace(" ", "_");
+        String uniqueFileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
 
         String filePath =
                 uploadDir +
                         System.currentTimeMillis()
                         + "_"
-                        + fileName;
+                        + uniqueFileName;
 
         file.transferTo(
                 new File(filePath)
         );
 
-        Resume resume =
-                new Resume();
-
+        Resume resume = resumeRepository.findByUserEmail(email).orElse(new Resume());
         resume.setUserEmail(email);
-
-        resume.setFileName(fileName);
-
+        resume.setFileName(file.getOriginalFilename());
         resume.setFilePath(filePath);
-
         return resumeRepository.save(resume);
     }
 

@@ -9,6 +9,7 @@ function UserDashboard() {
     const [file, setFile] = useState(null);
     const [keyword, setKeyword] = useState("");
     const [loading, setLoading] = useState(true);
+    const [applyingJobId, setApplyingJobId] = useState(null);
     const [aiPrep, setAiPrep] = useState(null);
     const [aiLoading, setAiLoading] = useState(false);
     const [matchResult, setMatchResult] = useState(null);
@@ -117,13 +118,17 @@ const handleGetRecommendations = async () => {
 };
 
     const handleApply = async (jobId) => {
+        if (applyingJobId === jobId) return;
         try {
+            setApplyingJobId(jobId);
             await api.post(`/applications/apply/${jobId}`);
             alert("Applied successfully!");
             fetchApplications();
         } catch (error) {
             console.error("Apply error:", error);
             alert(error.response?.data?.message || error.response?.data || "Could not apply for this job.");
+        } finally {
+            setApplyingJobId(null);
         }
     };
 
@@ -326,9 +331,10 @@ const handleGetRecommendations = async () => {
                                         ) : (
                                             <button
                                                 onClick={() => handleApply(job.id)}
+                                                disabled={applyingJobId === job.id}
                                                 className="btn-full"
                                             >
-                                                Apply Now
+                                                {applyingJobId === job.id ? "Applying..." : "Apply Now"}
                                             </button>
                                         )}
 

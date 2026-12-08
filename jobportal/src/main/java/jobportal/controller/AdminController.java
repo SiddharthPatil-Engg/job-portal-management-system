@@ -8,6 +8,7 @@ import jobportal.repository.JobRepository;
 import jobportal.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.HashMap;
 import java.util.List;
@@ -44,7 +45,14 @@ public class AdminController {
 
     // 3. DELETE USER
     @DeleteMapping("/users/{id}")
-    public String deleteUser(@PathVariable Long id) {
+    public String deleteUser(@PathVariable Long id, Authentication authentication) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (user.getEmail().equalsIgnoreCase(authentication.getName())) {
+            throw new RuntimeException("You cannot delete your own admin account.");
+        }
+
         userRepository.deleteById(id);
         return "User deleted successfully";
     }

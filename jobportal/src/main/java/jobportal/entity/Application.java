@@ -3,7 +3,12 @@ package jobportal.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "applications")
+@Table(
+        name = "applications",
+        uniqueConstraints = @UniqueConstraint(
+                columnNames = {"applicant_email", "job_title", "company_name"}
+        )
+)
 public class Application {
 
     @Id

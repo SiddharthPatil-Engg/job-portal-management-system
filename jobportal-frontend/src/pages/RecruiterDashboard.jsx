@@ -16,6 +16,7 @@ function RecruiterDashboard() {
     const [location, setLocation] = useState("");
     const [salary, setSalary] = useState("");
     const [description, setDescription] = useState("");
+    const [posting, setPosting] = useState(false);
 
     const fetchDashboardData = async () => {
         try {
@@ -44,7 +45,9 @@ function RecruiterDashboard() {
 
     const handlePostJob = async (e) => {
         e.preventDefault();
+        if (posting) return;
         try {
+            setPosting(true);
             await api.post("/jobs", {
                 title,
                 companyName,
@@ -62,6 +65,8 @@ function RecruiterDashboard() {
         } catch (error) {
             console.error("Error posting job:", error);
             alert("Failed to post job.");
+        } finally {
+            setPosting(false);
         }
     };
 
@@ -192,7 +197,8 @@ const handleRankCandidates = async (jobId) => {
                         <div className="form-group" style={{ marginBottom: 0 }}>
                             <label>Salary (Annual in ₹)</label>
                             <input
-                                type="text"
+                                type="number"
+                                min="0"
                                 placeholder="e.g. 600000"
                                 value={salary}
                                 onChange={(e) => setSalary(e.target.value)}
@@ -212,7 +218,9 @@ const handleRankCandidates = async (jobId) => {
                         />
                     </div>
 
-                    <button type="submit">Post Job</button>
+                    <button type="submit" disabled={posting}>
+                        {posting ? "Posting..." : "Post Job"}
+                    </button>
                 </form>
             </div>
 

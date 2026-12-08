@@ -88,6 +88,8 @@ public class SecurityConfig {
                         .requestMatchers("/resume/**").hasAuthority("USER")
                         .requestMatchers("/recruiter/**").hasAuthority("RECRUITER")
                         .requestMatchers("/ai/search").permitAll()
+                        .requestMatchers("/ai/rank-candidates/**").hasAuthority("RECRUITER")
+                        .requestMatchers("/ai/spam-check").hasAuthority("ADMIN")
                         .requestMatchers("/ai/**").authenticated()
 
                         .anyRequest().authenticated()
