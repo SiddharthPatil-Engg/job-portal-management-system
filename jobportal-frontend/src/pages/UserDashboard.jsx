@@ -79,10 +79,10 @@ function UserDashboard() {
             setAiPrep(null);
             const response = await api.get(`/ai/interview-prep/${jobId}`);
             setAiPrep(response.data);
-        } catch (error) {
-            console.error("AI Prep error:", error);
-            alert("Could not generate interview prep.");
-        } finally {
+        }  catch (error) {
+              console.error("AI Prep error:", error.response?.data || error);
+              alert(error.response?.data?.message || "Could not generate interview prep.");
+          } finally {
             setAiLoading(false);
         }
     };
@@ -110,8 +110,8 @@ const handleGetRecommendations = async () => {
             alert("No strong job matches found for your resume right now.");
         }
     } catch (error) {
-        console.error("AI Recommendations error:", error);
-        alert("Could not fetch recommendations. Make sure you have uploaded a PDF resume.");
+        console.error("AI Recommendations error:", error.response?.data || error);
+        alert(error.response?.data?.message || "Could not fetch recommendations.");
     } finally {
         setRecLoading(false);
     }
